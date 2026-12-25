@@ -1,1 +1,61 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সাংগঠনিক আকদ | Matrimony</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f4;color:#263b35;font-family:Arial,sans-serif}
+header{background:#075b46;color:white;text-align:center;padding:35px 15px}
+header h1{font-size:30px;margin:0 0 10px}
+header p{margin:0;font-size:15px}
+.container{max-width:850px;margin:30px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 4px 18px #0001}
+h2{text-align:center;color:#075b46}
+input,select{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{width:100%;padding:14px;background:#08785b;color:white;border:0;border-radius:8px;font-size:16px;margin-top:12px}
+.note{text-align:center;color:#777;font-size:13px;margin-top:20px}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+<body>
+<header>
+<h1>সাংগঠনিক আকদ</h1>
+<p>দ্বীন, চরিত্র ও সামঞ্জস্যের ভিত্তিতে জীবনসঙ্গী অনুসন্ধান</p>
+</header>
+<div class="container">
+<div class="card">
+<h2>বায়োডাটা অনুসন্ধান</h2>
+<input id="bioid" placeholder="বায়োডাটা আইডি লিখুন">
+<select id="gender">
+<option value="">পাত্র / পাত্রী নির্বাচন</option>
+<option>পাত্র</option>
+<option>পাত্রী</option>
+</select>
+<select id="status">
+<option value="">বৈবাহিক অবস্থা নির্বাচন</option>
+<option>অবিবাহিত</option>
+<option>ডিভোর্সি</option>
+<option>বিধবা/বিপত্নীক</option>
+</select>
+<button onclick="searchBio()">অনুসন্ধান করুন</button>
+<div id="results" class="note">
+বায়োডাটা খুঁজতে উপরের তথ্য নির্বাচন করুন।
+</div>
+</div>
+</div>
+<footer>
+সাংগঠনিক আকদ<br>
+Smart Matrimony Search System
+</footer>
+<script>
+function searchBio(){
+document.getElementById("results").innerHTML=
+"বায়োডাটা ডাটাবেজ এখনো সংযুক্ত করা হয়নি। শীঘ্রই চালু হবে ইনশাআল্লাহ।";
+}
+</script>
+</body>
+</html>
+

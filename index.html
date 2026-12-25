@@ -3,57 +3,345 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>সাংগঠনিক আকদ | Matrimony</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6f4;color:#263b35;font-family:Arial,sans-serif}
-header{background:#075b46;color:white;text-align:center;padding:35px 15px}
-header h1{font-size:30px;margin:0 0 10px}
-header p{margin:0;font-size:15px}
-.container{max-width:850px;margin:30px auto;padding:15px}
-.card{background:white;padding:25px;border-radius:15px;box-shadow:0 4px 18px #0001}
-h2{text-align:center;color:#075b46}
-input,select{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
-button{width:100%;padding:14px;background:#08785b;color:white;border:0;border-radius:8px;font-size:16px;margin-top:12px}
-.note{text-align:center;color:#777;font-size:13px;margin-top:20px}
+header{background:#075b46;color:white;text-align:center;padding:30px 12px}
+header h1{margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:white}
+button{background:#08785b;color:white;border:0;border-radius:8px;padding:13px;font-size:15px;cursor:pointer;margin-top:8px}
+nav button{width:auto}
+.container{max-width:850px;margin:20px auto;padding:12px}
+.card{background:white;padding:20px;border-radius:13px;box-shadow:0 3px 15px #0001;margin-bottom:18px}
+h2,h3{color:#075b46}
+h2{text-align:center}
+h3{margin-top:24px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ccd8d2;border-radius:8px;font-size:15px}
+textarea{min-height:85px}
+label{font-weight:bold;font-size:14px}
+.full{width:100%}
+.hidden{display:none}
+.note{text-align:center;color:#777;font-size:13px;margin:15px 0}
+.result{border:1px solid #ddd;padding:14px;border-radius:9px;margin:12px 0;background:#fff}
+.result p{line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.secondary{background:#526b62}
+.danger{background:#a33}
 footer{text-align:center;padding:25px;color:#777}
+.private{background:#fff8e7;padding:12px;border-radius:8px;font-size:13px;color:#72551d}
 </style>
 </head>
 <body>
+
 <header>
 <h1>সাংগঠনিক আকদ</h1>
 <p>দ্বীন, চরিত্র ও সামঞ্জস্যের ভিত্তিতে জীবনসঙ্গী অনুসন্ধান</p>
 </header>
+
+<nav>
+<button onclick="page('search')">বায়োডাটা অনুসন্ধান</button>
+<button onclick="page('submit')">বায়োডাটা জমা দিন</button>
+<button onclick="page('admin')">অ্যাডমিন লগইন</button>
+</nav>
+
 <div class="container">
-<div class="card">
+
+<!-- SEARCH -->
+<section id="search" class="card">
 <h2>বায়োডাটা অনুসন্ধান</h2>
-<input id="bioid" placeholder="বায়োডাটা আইডি লিখুন">
+<label>বায়োডাটা আইডি</label>
+<input id="code" placeholder="যেমন: AKD-000001">
+<label>বায়োডাটার ধরন</label>
 <select id="gender">
-<option value="">পাত্র / পাত্রী নির্বাচন</option>
-<option>পাত্র</option>
-<option>পাত্রী</option>
+<option value="">সব</option>
+<option>পাত্র</option><option>পাত্রী</option>
 </select>
-<select id="status">
-<option value="">বৈবাহিক অবস্থা নির্বাচন</option>
-<option>অবিবাহিত</option>
-<option>ডিভোর্সি</option>
-<option>বিধবা/বিপত্নীক</option>
+<label>বৈবাহিক অবস্থা</label>
+<select id="marital">
+<option value="">সব</option>
+<option>অবিবাহিত</option><option>ডিবোর্স</option>
+<option>বিধবা</option><option>বিপত্নীক</option>
 </select>
-<button onclick="searchBio()">অনুসন্ধান করুন</button>
-<div id="results" class="note">
-বায়োডাটা খুঁজতে উপরের তথ্য নির্বাচন করুন।
+<button class="full" onclick="searchBio()">অনুসন্ধান করুন</button>
+<div id="results" class="note">অনুমোদিত বায়োডাটা এখানে দেখা যাবে।</div>
+</section>
+
+<!-- SUBMISSION FORM -->
+<section id="submit" class="card hidden">
+<h2>বায়োডাটা জমা দিন</h2>
+<div class="private">আপনার ব্যক্তিগত তথ্য সাধারণ দর্শকদের দেখানো হবে না। অ্যাডমিন যাচাইয়ের পর অনুমোদিত তথ্য প্রকাশ করা হবে।</div>
+
+<form id="bioForm">
+<h3>১. প্রাথমিক পরিচয়</h3>
+<label>বায়োডাটার ধরন *</label>
+<select name="biodata_for" required>
+<option value="">নির্বাচন করুন</option>
+<option>পাত্র</option><option>পাত্রী</option>
+</select>
+<label>বায়োডাটার সোর্স *</label>
+<select name="source" required>
+<option value="">নির্বাচন করুন</option>
+<option>সাংগঠনিক</option><option>অসাংগঠনিক</option>
+</select>
+<label>বৈবাহিক অবস্থা *</label>
+<select name="marital_status" required>
+<option value="">নির্বাচন করুন</option>
+<option>অবিবাহিত</option><option>ডিবোর্স</option>
+<option>বিধবা</option><option>বিপত্নীক</option>
+</select>
+<label>নাম *</label>
+<input name="full_name" required>
+<label>পিতার নাম</label>
+<input name="father_name">
+<label>মাতার নাম</label>
+<input name="mother_name">
+<label>জন্মতারিখ</label>
+<input type="date" name="date_of_birth">
+
+<h3>২. শারীরিক তথ্য</h3>
+<label>গায়ের রং</label>
+<select name="complexion">
+<option value="">নির্বাচন করুন</option>
+<option>গাঢ় বাদামি</option><option>শ্যামল</option>
+<option>উজ্জ্বল শ্যামল</option><option>ফর্সা</option>
+<option>উজ্জ্বল ফর্সা</option>
+</select>
+<label>রক্তের গ্রুপ</label>
+<select name="blood_group">
+<option value="">নির্বাচন করুন</option>
+<option>জানা নেই</option><option>A+</option><option>B+</option>
+<option>O+</option><option>AB+</option><option>A-</option>
+<option>B-</option><option>O-</option><option>AB-</option>
+</select>
+<label>উচ্চতা</label>
+<input name="height" placeholder="যেমন: ৫ ফুট ৪ ইঞ্চি">
+<label>ওজন</label>
+<input name="weight" placeholder="যেমন: ৬০ কেজি">
+<label>শারীরিক গঠন</label>
+<textarea name="physical_structure"></textarea>
+
+<h3>৩. ঠিকানা ও পেশা</h3>
+<label>বর্তমান ঠিকানা</label>
+<textarea name="present_address"></textarea>
+<label>স্থায়ী ঠিকানা</label>
+<textarea name="permanent_address"></textarea>
+<label>শিক্ষাগত যোগ্যতা</label>
+<textarea name="education"></textarea>
+<label>পেশা</label>
+<textarea name="profession"></textarea>
+<label>আয়ের উৎস</label>
+<textarea name="income_source"></textarea>
+
+<h3>৪. সাংগঠনিক ও একাডেমিক পরিচিতি</h3>
+<label>বর্তমান সাংগঠনিক অবস্থা</label>
+<textarea name="organizational_status"></textarea>
+<label>একাডেমিক প্রোফাইল</label>
+<textarea name="academic_profile" placeholder="বিভাগ, বিষয়, GPA/CGPA, শিক্ষাবর্ষ, বোর্ড/বিশ্ববিদ্যালয়"></textarea>
+<label>সাংগঠনিক প্রোফাইল</label>
+<textarea name="organizational_profile" placeholder="ছাত্রসংগঠন, বর্তমান/সাবেক দায়িত্ব ও পদ"></textarea>
+
+<h3>৫. পরিবার ও প্রত্যাশা</h3>
+<label>পারিবারিক প্রোফাইল</label>
+<textarea name="family_profile"></textarea>
+<label>জীবনসঙ্গীর প্রত্যাশা</label>
+<textarea name="partner_expectations"></textarea>
+
+<h3>৬. বিশেষ তথ্য</h3>
+<label>ডিভোর্স সংক্রান্ত তথ্য (প্রযোজ্য হলে)</label>
+<textarea name="divorce_details"></textarea>
+<label>ছাত্র অবস্থায় বিয়েতে আগ্রহ</label>
+<select name="student_marriage_interest">
+<option value="">নির্বাচন করুন</option>
+<option>হ্যাঁ</option><option>না</option>
+<option>শর্তসাপেক্ষে</option>
+<option>মেডিকেল/ইঞ্জিনিয়ারিং শিক্ষার্থী হলে</option>
+<option>ইউরোপ/মধ্যপ্রাচ্যে স্কলারশিপপ্রাপ্ত হলে</option>
+</select>
+<label>প্রবাসী পাত্র/পাত্রীতে আগ্রহ</label>
+<select name="expatriate_marriage_interest">
+<option value="">নির্বাচন করুন</option>
+<option>হ্যাঁ</option><option>না</option>
+<option>স্বামী/স্ত্রী সঙ্গে রাখলে</option>
+<option>ইউরোপে অবস্থান করলে</option>
+</select>
+
+<h3>৭. যোগাযোগ (গোপনীয়)</h3>
+<label>WhatsApp নম্বর</label>
+<input name="whatsapp_number" type="tel">
+<label>অভিভাবকের নম্বর</label>
+<input name="guardian_number" type="tel">
+<label>নিকটস্থ দায়িত্বশীল পুরুষ/নারীর নম্বর</label>
+<textarea name="responsible_person_numbers"></textarea>
+
+<button class="full" type="submit" id="submitBtn">বায়োডাটা জমা দিন</button>
+</form>
+<div id="formMessage" class="note"></div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="card hidden">
+<h2>অ্যাডমিন প্যানেল</h2>
+<div id="loginBox">
+<label>ইমেইল</label>
+<input id="adminEmail" type="email" placeholder="Admin email">
+<label>পাসওয়ার্ড</label>
+<input id="adminPassword" type="password" placeholder="Password">
+<button class="full" onclick="adminLogin()">লগইন</button>
 </div>
+<div id="adminPanel" class="hidden">
+<p>অ্যাডমিন প্যানেলে স্বাগতম।</p>
+<button class="full" onclick="loadAdmin()">বায়োডাটা রিফ্রেশ</button>
+<button class="full secondary" onclick="adminLogout()">লগআউট</button>
+<div id="adminResults"></div>
 </div>
+<div id="adminMessage" class="note"></div>
+</section>
+
 </div>
+
 <footer>
 সাংগঠনিক আকদ<br>
 Smart Matrimony Search System
 </footer>
+
 <script>
-function searchBio(){
-document.getElementById("results").innerHTML=
-"বায়োডাটা ডাটাবেজ এখনো সংযুক্ত করা হয়নি। শীঘ্রই চালু হবে ইনশাআল্লাহ।";
+const SUPABASE_URL="https://zixpackirnauoxrilmwl.supabase.co";
+const SUPABASE_KEY="sb_publishable_fsDcMVkTW4-M4_bjD_JspA_VCUiH1Nv";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function page(id){
+  ["search","submit","admin"].forEach(x=>{
+    document.getElementById(x).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function safe(v){
+  return String(v??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function searchBio(){
+  const box=document.getElementById("results");
+  box.textContent="অনুসন্ধান করা হচ্ছে...";
+  let q=db.from("public_biodatas").select("*");
+  const code=document.getElementById("code").value.trim();
+  const gender=document.getElementById("gender").value;
+  const status=document.getElementById("marital").value;
+  if(code)q=q.eq("biodata_code",code);
+  if(gender)q=q.eq("biodata_for",gender);
+  if(status)q=q.eq("marital_status",status);
+
+  const {data,error}=await q.order("created_at",{ascending:false}).limit(30);
+  if(error){box.textContent="সমস্যা হয়েছে: "+error.message;return;}
+  if(!data||data.length===0){box.textContent="কোনো অনুমোদিত বায়োডাটা পাওয়া যায়নি।";return;}
+
+  box.innerHTML=data.map(b=>`
+    <div class="result">
+      <h3>${safe(b.biodata_code)}</h3>
+      <p><b>ধরন:</b> ${safe(b.biodata_for)}</p>
+      <p><b>সোর্স:</b> ${safe(b.source)}</p>
+      <p><b>বৈবাহিক অবস্থা:</b> ${safe(b.marital_status)}</p>
+      <p><b>গায়ের রং:</b> ${safe(b.complexion)}</p>
+      <p><b>রক্তের গ্রুপ:</b> ${safe(b.blood_group)}</p>
+      <p><b>উচ্চতা:</b> ${safe(b.height)}</p>
+      <p><b>ওজন:</b> ${safe(b.weight)}</p>
+      <p><b>শারীরিক গঠন:</b> ${safe(b.physical_structure)}</p>
+      <p><b>শিক্ষা:</b> ${safe(b.education)}</p>
+      <p><b>পেশা:</b> ${safe(b.profession)}</p>
+      <p><b>সাংগঠনিক অবস্থা:</b> ${safe(b.organizational_status)}</p>
+      <p><b>একাডেমিক প্রোফাইল:</b> ${safe(b.academic_profile)}</p>
+      <p><b>সাংগঠনিক প্রোফাইল:</b> ${safe(b.organizational_profile)}</p>
+      <p><b>প্রত্যাশা:</b> ${safe(b.partner_expectations)}</p>
+    </div>
+  `).join("");
+}
+
+document.getElementById("bioForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const btn=document.getElementById("submitBtn");
+  const msg=document.getElementById("formMessage");
+  btn.disabled=true;
+  btn.textContent="জমা হচ্ছে...";
+  const payload=Object.fromEntries(new FormData(this).entries());
+  payload.date_of_birth=payload.date_of_birth||null;
+  const {error}=await db.from("biodatas").insert(payload);
+  btn.disabled=false;
+  btn.textContent="বায়োডাটা জমা দিন";
+  if(error){msg.textContent="জমা হয়নি: "+error.message;return;}
+  msg.textContent="বায়োডাটা জমা হয়েছে। অ্যাডমিন যাচাইয়ের পর প্রকাশ করবেন।";
+  this.reset();
+});
+
+async function adminLogin(){
+  const msg=document.getElementById("adminMessage");
+  msg.textContent="লগইন হচ্ছে...";
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error){msg.textContent="লগইন হয়নি: "+error.message;return;}
+  const {data,error:checkError}=await db.rpc("admin_get_biodatas");
+  if(checkError){
+    await db.auth.signOut();
+    msg.textContent="অ্যাডমিন অনুমতি যাচাই হয়নি: "+checkError.message;
+    return;
+  }
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+  msg.textContent="";
+  renderAdmin(data);
+}
+
+async function loadAdmin(){
+  const {data,error}=await db.rpc("admin_get_biodatas");
+  if(error){document.getElementById("adminMessage").textContent=error.message;return;}
+  renderAdmin(data);
+}
+
+function renderAdmin(rows){
+  const box=document.getElementById("adminResults");
+  if(!rows||rows.length===0){box.textContent="এখনো কোনো বায়োডাটা জমা হয়নি।";return;}
+  box.innerHTML=rows.map(b=>`
+    <div class="result">
+      <h3>${safe(b.biodata_code)}</h3>
+      <p><b>নাম:</b> ${safe(b.full_name)}</p>
+      <p><b>পিতার নাম:</b> ${safe(b.father_name)}</p>
+      <p><b>মাতার নাম:</b> ${safe(b.mother_name)}</p>
+      <p><b>জন্মতারিখ:</b> ${safe(b.date_of_birth)}</p>
+      <p><b>বর্তমান ঠিকানা:</b> ${safe(b.present_address)}</p>
+      <p><b>স্থায়ী ঠিকানা:</b> ${safe(b.permanent_address)}</p>
+      <p><b>শিক্ষা:</b> ${safe(b.education)}</p>
+      <p><b>পেশা:</b> ${safe(b.profession)}</p>
+      <p><b>পরিবার:</b> ${safe(b.family_profile)}</p>
+      <p><b>WhatsApp:</b> ${safe(b.whatsapp_number)}</p>
+      <p><b>অভিভাবক:</b> ${safe(b.guardian_number)}</p>
+      <p><b>দায়িত্বশীল:</b> ${safe(b.responsible_person_numbers)}</p>
+      <p><b>বর্তমান অবস্থা:</b> ${safe(b.status)}</p>
+      <button onclick="updateStatus(${Number(b.id)},'approved')">অনুমোদন</button>
+      <button class="secondary" onclick="updateStatus(${Number(b.id)},'pending')">অপেক্ষমাণ</button>
+      <button class="danger" onclick="updateStatus(${Number(b.id)},'rejected')">বাতিল</button>
+    </div>
+  `).join("");
+}
+
+async function updateStatus(id,status){
+  const {error}=await db.rpc("admin_update_biodata_status",{
+    p_id:id,p_status:status
+  });
+  if(error){alert("পরিবর্তন হয়নি: "+error.message);return;}
+  alert("বায়োডাটার অবস্থা পরিবর্তন হয়েছে।");
+  loadAdmin();
+}
+
+async function adminLogout(){
+  await db.auth.signOut();
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("adminMessage").textContent="লগআউট হয়েছে।";
 }
 </script>
 </body>
